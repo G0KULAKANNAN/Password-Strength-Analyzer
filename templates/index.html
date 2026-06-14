@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CyberGuard | Password Strength Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+</head>
+<body>
+
+<!-- ── Toast ───────────────────────────────────────────── -->
+<div class="toast" id="toast">✅ Copied to clipboard!</div>
+
+<!-- ── Header ──────────────────────────────────────────── -->
+<header class="header">
+  <div class="container header-inner">
+    <div class="logo">
+      <span class="logo-shield">🛡️</span>
+      <span class="logo-text">Cyber<span class="logo-accent">Guard</span></span>
+    </div>
+    <span class="header-badge">v2.0 Pro</span>
+  </div>
+</header>
+
+<!-- ── Hero ────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-tag">🔐 Security Tool</div>
+    <h1 class="hero-title">Is your password<br/><span class="hero-gradient">actually secure?</span></h1>
+    <p class="hero-desc">Analyze strength, estimate crack time, get smart suggestions — all in real time. Passwords are never stored in plaintext.</p>
+  </div>
+</section>
+
+<!-- ── Main ────────────────────────────────────────────── -->
+<main class="main container">
+
+  <!-- Analyzer Card -->
+  <div class="card" id="analyzerCard">
+    <div class="card-header">
+      <span class="card-icon">🔍</span>
+      <h2 class="card-title">Analyze Password</h2>
+    </div>
+
+    <!-- Input -->
+    <div class="input-group">
+      <div class="input-wrap">
+        <span class="input-icon">🔑</span>
+        <input type="password" id="passwordInput" placeholder="Enter your password..." autocomplete="off" spellcheck="false"/>
+        <button class="toggle-btn" id="toggleBtn" title="Show/Hide">
+          <span id="eyeIcon">👁️</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Strength Meter -->
+    <div class="meter-block" id="meterBlock" style="display:none">
+      <div class="meter-row">
+        <span class="meter-label">Strength</span>
+        <span class="strength-badge" id="strengthBadge">—</span>
+      </div>
+      <div class="meter-track">
+        <div class="meter-fill" id="meterFill"></div>
+      </div>
+
+      <!-- Crack time -->
+      <div class="crack-row" id="crackRow">
+        <span class="crack-label">⏱ Crack time:</span>
+        <span class="crack-badge" id="crackBadge">—</span>
+      </div>
+    </div>
+
+    <!-- Requirements -->
+    <div class="requirements" id="requirements" style="display:none">
+      <p class="req-title">Requirements</p>
+      <div class="req-grid">
+        <div class="req-item" id="req-length">
+          <span class="req-icon">📏</span>
+          <span class="req-text">8+ characters</span>
+          <span class="req-status" id="st-length">✗</span>
+        </div>
+        <div class="req-item" id="req-uppercase">
+          <span class="req-icon">🔠</span>
+          <span class="req-text">Uppercase (A-Z)</span>
+          <span class="req-status" id="st-uppercase">✗</span>
+        </div>
+        <div class="req-item" id="req-lowercase">
+          <span class="req-icon">🔡</span>
+          <span class="req-text">Lowercase (a-z)</span>
+          <span class="req-status" id="st-lowercase">✗</span>
+        </div>
+        <div class="req-item" id="req-digit">
+          <span class="req-icon">🔢</span>
+          <span class="req-text">Number (0-9)</span>
+          <span class="req-status" id="st-digit">✗</span>
+        </div>
+        <div class="req-item" id="req-special">
+          <span class="req-icon">✳️</span>
+          <span class="req-text">Special (!@#$)</span>
+          <span class="req-status" id="st-special">✗</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="alert alert-danger" id="commonWarn" style="display:none">
+      🚨 <strong>Extremely weak!</strong> This is one of the most commonly used passwords.
+    </div>
+    <div class="alert alert-warn" id="reuseWarn" style="display:none">
+      ⚠️ This password was analyzed before. Use something different.
+    </div>
+
+    <!-- Hash -->
+    <div class="hash-block" id="hashBlock" style="display:none">
+      <div class="hash-header">
+        <span>🔒 SHA-256 Hash</span>
+        <span class="hash-note">Educational — one-way function, cannot be reversed</span>
+      </div>
+      <div class="hash-value">
+        <code id="hashDisplay"></code>
+      </div>
+    </div>
+  </div>
+
+  <!-- Suggestions + Generator Card (tabs) -->
+  <div class="card" id="tabCard" style="display:none">
+    <div class="tabs">
+      <button class="tab active" id="tabSuggest" onclick="switchTab('suggest')">💡 Smart Suggestions</button>
+      <button class="tab" id="tabRandom" onclick="switchTab('random')">⚡ Random Generator</button>
+    </div>
+
+    <!-- Smart Suggestions Panel -->
+    <div id="panelSuggest">
+      <p class="panel-desc">Stronger versions of your password — memorable and secure.</p>
+      <div class="suggestions-grid" id="suggestionsGrid"></div>
+    </div>
+
+    <!-- Random Generator Panel -->
+    <div id="panelRandom" style="display:none">
+      <div class="gen-controls">
+        <label class="gen-label">Length: <strong id="lengthVal">16</strong></label>
+        <input type="range" id="pwLength" min="12" max="32" value="16"/>
+      </div>
+      <button class="btn-generate" id="generateBtn">⚡ Generate Password</button>
+      <div class="generated-box" id="generatedBox" style="display:none">
+        <code id="generatedPw"></code>
+        <button class="copy-pill" onclick="copyText(document.getElementById('generatedPw').textContent)">📋 Copy</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
